@@ -26,6 +26,7 @@ WEATHER_TRANSITIONS = {'none': (2000, 4000), 'rain': (1000, 2000), 'rain_heavy':
 
 # --- Clouds & Sky ---
 CLOUD_LAYERS = 3
+CLOUD_SPEED_MULTIPLIERS = [0.5, 0.7, 1.0]  # Speed multipliers for each layer (slower to faster)
 
 class FloorTextureType(Enum):
     DIRT = 1; STONE = 2; WOOD = 3; GRASS = 4
