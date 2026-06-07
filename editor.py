@@ -165,7 +165,6 @@ class MapEditor:
         sys_items = [("SAVE MAP", "save"), ("Undo", "undo"), ("CLEAR", "clear"), ("WIPE SAVE", "wipe_save"), ("LVL UP", "lvl_up"), ("LVL DOWN", "lvl_down")]
         create_grid(sys_items, lx, 80, 2, 85, 30, 5, 5, text=True)
 
-        # --- FIX: Adjusted left panel spacing to remove overlapping elements ---
         tool_items = [("Erase", TileType.EMPTY.value), ("Fill", "fill"), ("P Spawn", TileType.PLAYER_SPAWN.value)]
         create_grid(tool_items, lx, 210, 2, 85, 30, 5, 5, text=True)
 
@@ -204,6 +203,14 @@ class MapEditor:
         ]
         create_grid(floor_list, rx, 515, 4, 50, 50, 5, 5, text=True, is_floor=True)
 
+    def pad_map(self, raw_map):
+        """Pad a map to ensure it's MAP_SIZE x MAP_SIZE"""
+        new_map = [[TileType.EMPTY.value for _ in range(MAP_SIZE)] for _ in range(MAP_SIZE)]
+        for y in range(min(MAP_SIZE, len(raw_map))):
+            for x in range(min(MAP_SIZE, len(raw_map[y]))):
+                new_map[y][x] = raw_map[y][x]
+        return new_map
+
     def load_map(self):
         filename = MAP_DATA_FILE if self.current_level_num == 1 else f"map_level_{self.current_level_num}.json"
         self.history.clear()
@@ -218,12 +225,17 @@ class MapEditor:
                         self.map = self.pad_map(data)
             else:
                 self.map = [[TileType.EMPTY.value for _ in range(MAP_SIZE)] for _ in range(MAP_SIZE)]
-        except Exception as e: pass
+        except Exception as e: 
+            print(f"Error loading map: {e}")
+            self.map = [[TileType.EMPTY.value for _ in range(MAP_SIZE)] for _ in range(MAP_SIZE)]
 
     def save_map(self):
         filename = MAP_DATA_FILE if self.current_level_num == 1 else f"map_level_{self.current_level_num}.json"
-        with open(filename, 'w') as f:
-            json.dump({'map': self.map, 'floor_texture': self.floor_texture}, f, indent=2)
+        try:
+            with open(filename, 'w') as f:
+                json.dump({'map': self.map, 'floor_texture': self.floor_texture}, f, indent=2)
+        except Exception as e:
+            print(f"Error saving map: {e}")
 
     def push_history(self):
         self.history.append(copy.deepcopy(self.map))
@@ -347,7 +359,6 @@ class MapEditor:
         
         rx = self.editor_width - self.right_panel_w + 10
         
-        # --- FIX: Moved Level info into the right-hand bar so it doesn't overlap the map ---
         floor_text = self.font_large.render(f"Level: {self.current_level_num} | Floor: {self.floor_texture}", True, (150, 255, 150))
         self.screen.blit(floor_text, (rx, 15))  
         
@@ -498,6 +509,3 @@ class MapEditor:
                             self.map[gy][gx] = self.active_tile
             self.draw()
             self.clock.tick(60)
-
-
-
