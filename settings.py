@@ -24,6 +24,9 @@ WEATHER_TYPES = ['none', 'rain', 'rain_heavy', 'snow', 'sand']
 WEATHER_INTENSITY = {'none': {'count': 0}, 'rain': {'count': 150}, 'rain_heavy': {'count': 400}, 'snow': {'count': 200}, 'sand': {'count': 300}}
 WEATHER_TRANSITIONS = {'none': (2000, 4000), 'rain': (1000, 2000), 'rain_heavy': (1000, 1500), 'snow': (1500, 3000), 'sand': (800, 1500)}
 
+# --- Clouds & Sky ---
+CLOUD_LAYERS = 3
+
 class FloorTextureType(Enum):
     DIRT = 1; STONE = 2; WOOD = 3; GRASS = 4
 
